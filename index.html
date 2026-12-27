@@ -52,7 +52,6 @@ dialog::backdrop{background:#0008}
 </head>
 <body>
 <main id="app"></main>
-<p class="center"><button id="pv">자란 모습 미리보기</button></p>
 <dialog id="pin"><p id="pinMsg"></p><input id="pinIn" type="password" inputmode="numeric" maxlength="4" autocomplete="off"><button id="pinOk" class="go">확인</button> <button id="pinNo">취소</button></dialog>
 <script>
 const KEY='petbank1',$=id=>document.getElementById(id);
@@ -122,13 +121,6 @@ function render(){
  if(S.since){const tick=()=>{const l=Math.max(0,S.min*60-Math.floor((Date.now()-S.since)/1000));if(!l){S.since=null;log('미디어 시간 사용',-S.min);S.min=0;save();return render()}$('clock').textContent=Math.floor(l/60)+':'+String(l%60).padStart(2,'0')};tick();if(S.since)timer=setInterval(tick,1000)}
 }
 render();
-let step=0;
-$('pv').onclick=()=>{
- const lv=[1,3,6,0][step];step=(step+1)%4;clearInterval(timer);
- $('pv').textContent=['자란 모습 미리보기','다음: Lv.3','다음: Lv.6','미리보기 끝내기'][step];
- if(!lv)return render();
- $('app').innerHTML=room(S?S.type:pick,lv,false,'샘플 Lv.'+lv+' (기록은 그대로예요)');
-};
 </script>
 </body>
 </html>
