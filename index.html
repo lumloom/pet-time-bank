@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>냥멍 시간 통장</title>
+<meta name="claude:search" content="아이가 고양이나 강아지를 키우며 쓰는 미디어 시간 통장. 퀘스트를 끝내면 부모 확인 후 시간이 적립되고 반려동물이 자란다. 타이머로 시간을 쓴다.">
+<link href="https://fonts.googleapis.com/css2?family=Jua&family=Gowun+Dodum&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#e7f3ee;--card:#fff;--ink:#173c36;--sub:#557a72;--main:#146b5c;--on:#fff;--stamp:#ffcf4a;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f2521;--card:#18342f;--ink:#e6f5ef;--sub:#9fc2b8;--main:#7ed6bf;--on:#0f2521;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f2521;--card:#18342f;--ink:#e6f5ef;--sub:#9fc2b8;--main:#7ed6bf;--on:#0f2521;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 'Gowun Dodum',sans-serif}
+main{max-width:440px;margin:auto;padding:20px 16px 40px}
+h1,h2,.big{font-family:Jua,sans-serif;font-weight:400;margin:0}
+h2{font-size:22px;margin:24px 0 8px}
+.center{text-align:center}
+.big{font-size:64px;color:var(--main);line-height:1.1}
+.sub{color:var(--sub);font-size:15px}
+button,input{font:inherit;border-radius:14px;border:2px solid var(--main);padding:10px 14px;background:var(--card);color:var(--ink)}
+button{cursor:pointer}
+button.go{background:var(--main);color:var(--on);font-family:Jua,sans-serif;font-size:20px}
+input{width:100%;margin:4px 0 10px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--card);border-radius:14px;padding:10px 12px;margin-bottom:8px}
+.bar{height:14px;background:var(--card);border-radius:9px;overflow:hidden;margin:6px 40px}
+.bar i{display:block;height:100%;background:var(--stamp)}
+svg{display:block;margin:auto}
+dialog{border:0;border-radius:20px;background:var(--card);color:var(--ink);width:min(320px,90vw)}
+dialog::backdrop{background:#0008}
+.room{position:relative;background:linear-gradient(#bfe6f5 70%,#a8d88a 70%);color:#173c36;border-radius:24px;padding:12px;margin-bottom:12px}
+.say{background:#fff;border-radius:14px;padding:6px 12px;display:inline-block;min-height:36px}
+.pat{border:0;background:none;padding:0;display:block;margin:auto}
+.things{font-size:32px;min-height:48px}
+.hearts{position:absolute;top:56px;left:0;right:0;animation:up 1.6s forwards}
+.wag{transform-origin:82px 105px;animation:wag .9s infinite alternate}
+.blink{transform-origin:60px 45px;animation:blink 3.5s infinite}
+.jump{animation:jump .45s 3}
+@keyframes wag{to{transform:rotate(-14deg)}}
+@keyframes blink{95%{transform:scaleY(.1)}}
+@keyframes jump{50%{transform:translateY(-16px)}}
+@keyframes up{to{transform:translateY(-40px);opacity:0}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+.roll{animation:roll 4s ease-in-out infinite alternate;cursor:pointer}
+.spin{transform-origin:50px 248px;animation:spin 4s ease-in-out infinite alternate}
+.room .hearts{animation:up 1.6s forwards}
+@keyframes roll{to{transform:translateX(150px)}}
+@keyframes spin{to{transform:rotate(452deg)}}
+@media(prefers-reduced-motion:reduce){.roll,.spin{animation:none}}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<p class="center"><button id="pv">자란 모습 미리보기</button></p>
+<dialog id="pin"><p id="pinMsg"></p><input id="pinIn" type="password" inputmode="numeric" maxlength="4" autocomplete="off"><button id="pinOk" class="go">확인</button> <button id="pinNo">취소</button></dialog>
+<script>
+const KEY='petbank1',$=id=>document.getElementById(id);
+let S=null,pick='cat',timer=null;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const level=()=>Math.floor((S.fed||0)/3)+1;
+function pet(type,lv,mood){
+ const st=lv<3?0:lv<5?1:2,w=[130,165,200][st],cat=type==='cat',c=cat?'#f4a94e':'#c99a6b',d=cat?'#d9822b':'#8d6444';
+ const ears=cat?`<path d="M30 40L32 4L56 24Z M90 40L88 4L64 24Z" fill="${c}"/><path d="M36 28L36 14L47 23Z M84 28L84 14L73 23Z" fill="#f7b7b0"/>`:'';
+ const flop=cat?'':`<ellipse cx="27" cy="46" rx="11" ry="25" fill="${d}" transform="rotate(18 27 46)"/><ellipse cx="93" cy="46" rx="11" ry="25" fill="${d}" transform="rotate(-18 93 46)"/>`;
+ const eyes=mood?'<path d="M39 46Q46 37 53 46M67 46Q74 37 81 46" fill="none" stroke="#222" stroke-width="3" stroke-linecap="round"/>':'<g class="blink"><circle cx="46" cy="45" r="6" fill="#222"/><circle cx="74" cy="45" r="6" fill="#222"/><circle cx="48" cy="43" r="2" fill="#fff"/><circle cx="76" cy="43" r="2" fill="#fff"/></g>';
+ const by=[[24,22],[28,28],[32,34]][st];
+ return `<svg class="${mood?'jump':''}" width="${w}" height="${w}" viewBox="0 0 120 130" role="img" aria-label="${cat?'고양이':'강아지'}"><path class="wag" d="M82 105Q112 100 104 ${[84,72,62][st]}" fill="none" stroke="${d}" stroke-width="11" stroke-linecap="round"/><ellipse cx="60" cy="${122-by[1]}" rx="${by[0]}" ry="${by[1]}" fill="${c}"/><ellipse cx="60" cy="${126-by[1]}" rx="${by[0]/2}" ry="${by[1]*.65}" fill="#fff3e0"/><ellipse cx="46" cy="120" rx="11" ry="8" fill="#fff3e0"/><ellipse cx="74" cy="120" rx="11" ry="8" fill="#fff3e0"/>${ears}<ellipse cx="60" cy="48" rx="38" ry="34" fill="${c}"/>${flop}${eyes}<ellipse cx="60" cy="62" rx="16" ry="11" fill="#fff3e0"/><path d="M55 56H65L60 62Z" fill="#222"/><path d="M52 66Q56 71 60 64Q64 71 68 66" fill="none" stroke="#222" stroke-width="2"/>${mood?'<path d="M55 69Q60 80 65 69Z" fill="#f28b82"/>':''}<ellipse cx="32" cy="59" rx="6" ry="4" fill="#f28b82" opacity=".6"/><ellipse cx="88" cy="59" rx="6" ry="4" fill="#f28b82" opacity=".6"/>${st?'<path d="M40 78Q60 88 80 78L60 96Z" fill="#e2574c"/>':''}${st>1?'<path d="M42 18L45 0L53 10L60 -2L67 10L75 0L78 18Z" fill="#ffcf4a"/>':''}</svg>`;
+}
+const ITEMS=[['🥣','밥그릇',1],['⚽','축구공',2],['🛏️','침대',3],['🪴','화분',4],['⛺','숨숨집',5],['🛝','미끄럼틀',6]];
+function room(type,lv,mood,say){
+ const has=n=>lv>=n, size=lv<3?100:lv<5?122:142;
+ const slide=has(6)?'<g stroke="#7a5a3a" stroke-width="6" fill="none"><path d="M22 190V80M52 190V80M22 105H52M22 130H52M22 155H52"/></g><path d="M50 80Q75 85 90 130T140 190" fill="none" stroke="#e2574c" stroke-width="18" stroke-linecap="round"/>':'';
+ const tent=has(5)?'<path d="M240 208L295 112L350 208Z" fill="#7aa7d9"/><path d="M270 208Q295 135 320 208Z" fill="#35506e"/><path d="M295 112V92L316 100L295 107" fill="#ffcf4a" stroke="#7a5a3a" stroke-width="2"/>':'';
+ const plant=has(4)?'<path d="M232 180Q205 150 218 135Q235 150 232 180Q235 135 248 122Q260 150 232 180Z" fill="#4f9d69"/><path d="M216 178H248L242 208H222Z" fill="#c9714b"/>':'';
+ const bed=has(3)?'<rect x="8" y="148" width="18" height="76" rx="8" fill="#9a6b45"/><rect x="20" y="186" width="128" height="30" rx="8" fill="#9a6b45"/><path d="M28 216V228M140 216V228" stroke="#9a6b45" stroke-width="9"/><rect x="24" y="172" width="122" height="22" rx="10" fill="#fff"/><rect x="30" y="160" width="40" height="22" rx="11" fill="#ffe08a"/><path d="M70 170H140Q150 172 147 198H70Z" fill="#f28b82"/>':'';
+ const bowl=has(1)?'<ellipse cx="282" cy="236" rx="30" ry="7" fill="#b9433a"/><path d="M252 236Q256 258 282 258T312 236Z" fill="#e2574c"/><path d="M263 235Q270 222 278 231Q286 220 294 231Q300 228 302 236Z" fill="#8d5a32"/>':'';
+ const ball=has(2)?'<g class="roll" id="ball"><g class="spin"><circle cx="50" cy="248" r="19" fill="#fff" stroke="#222" stroke-width="2"/><path d="M50 240L58 246L55 255H45L42 246Z" fill="#222"/><path d="M50 240V229M58 246L68 242M55 255L61 264M45 255L39 264M42 246L32 242" stroke="#222" stroke-width="2"/></g></g>':'';
+ return `<div class="room"><div class="say">${say}</div><svg viewBox="0 0 360 270" width="100%" style="border-radius:16px"><rect width="360" height="270" fill="#ffe9c7"/><rect y="196" width="360" height="74" fill="#d4a373"/><path d="M0 220H360M0 246H360" stroke="#bd8a5a"/><rect x="140" y="20" width="82" height="70" rx="6" fill="#bfe6f5" stroke="#fff" stroke-width="7"/><path d="M181 20V90M140 55H222" stroke="#fff" stroke-width="4"/><circle cx="205" cy="38" r="9" fill="#ffcf4a"/>${slide}${tent}${plant}<ellipse cx="180" cy="235" rx="88" ry="22" fill="#8fc7b5"/>${bed}<g id="pat" style="cursor:pointer"><g class="${mood?'jump':''}">${pet(type,lv,mood).replace('<svg class="jump"','<svg').replace('<svg class=""','<svg').replace(/width="\d+" height="\d+"/,`x="${180-size/2}" y="${244-size}" width="${size}" height="${size}"`)}</g></g>${bowl}${ball}${mood?'<g class="hearts" font-size="26"><text x="100" y="120">💛</text><text x="240" y="100">💛</text></g>':''}</svg></div>`;
+}
+let mood=false,msg='';
+function react(text){mood=true;msg=text;render();setTimeout(()=>{mood=false;msg='';render()},1800)}
+function askPin(msg,done){
+ $('pinMsg').textContent=msg;$('pinIn').value='';$('pin').showModal();
+ $('pinOk').onclick=()=>{if($('pinIn').value===S.pin){$('pin').close();done()}else $('pinMsg').textContent='번호가 달라요. 다시 눌러 주세요.'};
+}
+$('pinNo').onclick=()=>$('pin').close();
+function log(text,min){S.log.unshift({text,min,d:new Date().toLocaleDateString('ko-KR',{month:'numeric',day:'numeric'})});S.log=S.log.slice(0,8)}
+function setup(){
+ $('app').innerHTML=`<h1 class="center">누구를 키울까?</h1><div style="display:flex;justify-content:center;gap:8px;margin:12px 0">${['cat','dog'].map(t=>`<button data-p="${t}" aria-pressed="${t===pick}" style="${t===pick?'background:var(--stamp)':''}">${pet(t,1)}</button>`).join('')}</div>
+ <label>이름 지어주기<input id="nm" maxlength="10"></label><label>부모 확인 번호 (숫자 4자리)<input id="pw" type="password" inputmode="numeric" maxlength="4"></label><label>지금 남은 미디어 시간 (분)<input id="st" type="number" min="0" value="0"></label><p id="err" class="sub"></p><button class="go" id="start" style="width:100%">키우기 시작</button>`;
+ document.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const v=[$('nm').value,$('pw').value,$('st').value];pick=b.dataset.p;setup();[$('nm').value,$('pw').value,$('st').value]=v});
+ $('start').onclick=()=>{const name=$('nm').value.trim(),p=$('pw').value;if(!name||!/^\d{4}$/.test(p))return $('err').textContent='이름과 숫자 4자리를 채워 주세요.';
+  S={type:pick,name,pin:p,min:Math.max(0,+$('st').value||0),xp:0,coupon:0,since:null,log:[],quests:[['수학문제집 2장',10],['학교 숙제 끝내기',10],['시험 100점',30]]};save();render()};
+}
+function stop(){
+ const used=Math.min(S.min,Math.ceil(Math.max(0,Date.now()-S.since-10000)/60000));
+ S.min-=used;S.since=null;if(used)log('미디어 시간 사용',-used);save();render();
+}
+function render(){
+ clearInterval(timer);if(!S)return setup();
+ const left=S.since?Math.max(0,S.min*60-Math.floor((Date.now()-S.since)/1000)):null;
+ const next=ITEMS.find(x=>x[2]>level()),stage=level()<3?'아기':level()<5?'어린이':'어른';
+ $('app').innerHTML=`<div class="center">${room(S.type,level(),mood,esc(msg||(S.snack?'배고파! 간식 주세요':'퀘스트 하고 간식 가져올래?')))}<h1>${esc(S.name)}, ${stage} Lv.${level()}</h1><div class="bar"><i style="width:${(S.fed||0)%3/3*100}%"></i></div><div class="sub">간식 ${3-(S.fed||0)%3}개 더 먹으면 ${next?next[0]+' '+next[1]+'이 생겨요':'한 단계 자라요'}</div>
+ <p><button class="go" id="feed" ${S.snack?'':'disabled style="opacity:.5"'}>🍖 간식 주기 (${S.snack||0}개)</button></p>
+ <p style="margin:16px 0 0">${S.since?'쓰는 중':'남은 미디어 시간'}</p><div class="big" id="clock">${S.since?'':S.min+'분'}</div>
+ <button class="go" id="use" ${!S.since&&!S.min?'disabled style="opacity:.5"':''}>${S.since?'그만 쓰기':'시간 쓰기'}</button></div>
+ <h2>오늘의 퀘스트</h2>${S.quests.map((q,i)=>`<div class="row"><span>${esc(q[0])}<br><span class="sub">+${q[1]}분, 간식 1개</span></span><span><button data-q="${i}">다 했어요</button> <button data-x="${i}" aria-label="퀘스트 삭제">✕</button></span></div>`).join('')}
+ <input id="qn" placeholder="새 퀘스트 이름" maxlength="20"><input id="qm" type="number" min="1" max="60" placeholder="보상 시간(분)"><button id="add">퀘스트 추가</button>
+ <h2>가족 놀이 쿠폰 ${S.coupon}장</h2><p class="sub">${esc(S.name)}이(가) 한 단계 자랄 때마다 1장. 보드게임, 캐치볼처럼 함께 놀 때 써요.</p>${S.coupon?'<button id="cp">쿠폰 쓰기</button>':''}
+ <h2>통장 내역</h2>${S.log.map(l=>`<div class="row"><span>${l.d} ${esc(l.text)}</span><b>${l.min>0?'+':''}${l.min}분</b></div>`).join('')||'<p class="sub">첫 퀘스트를 끝내면 여기에 기록돼요.</p>'}`;
+ $('pat').onclick=()=>react('헤헤, 좋아!');
+ if($('ball'))$('ball').onclick=()=>react('공이다! 같이 놀자');
+ $('feed').onclick=()=>{const b=level();S.snack--;S.fed=(S.fed||0)+1;const up=level()>b;if(up)S.coupon++;save();react(up?'우와, 나 자랐어!':'냠냠! 맛있다')};
+ $('use').onclick=()=>{if(S.since)return stop();S.since=Date.now();save();render()};
+ document.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const [n,m]=S.quests[b.dataset.q];askPin(`부모님 확인: “${n}” +${m}분`,()=>{if(S.since)stop();S.min+=m;S.snack=(S.snack||0)+1;log(n,m);save();render()})});
+ document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>askPin('이 퀘스트를 지울까요?',()=>{S.quests.splice(b.dataset.x,1);save();render()}));
+ $('add').onclick=()=>{const n=$('qn').value.trim(),m=Math.round(+$('qm').value);if(n&&m>0&&m<=60)askPin('부모님 확인: 퀘스트 추가',()=>{S.quests.push([n,m]);save();render()})};
+ if($('cp'))$('cp').onclick=()=>askPin('쿠폰 1장을 쓸까요?',()=>{S.coupon--;save();render()});
+ if(S.since){const tick=()=>{const l=Math.max(0,S.min*60-Math.floor((Date.now()-S.since)/1000));if(!l){S.since=null;log('미디어 시간 사용',-S.min);S.min=0;save();return render()}$('clock').textContent=Math.floor(l/60)+':'+String(l%60).padStart(2,'0')};tick();if(S.since)timer=setInterval(tick,1000)}
+}
+render();
+let step=0;
+$('pv').onclick=()=>{
+ const lv=[1,3,6,0][step];step=(step+1)%4;clearInterval(timer);
+ $('pv').textContent=['자란 모습 미리보기','다음: Lv.3','다음: Lv.6','미리보기 끝내기'][step];
+ if(!lv)return render();
+ $('app').innerHTML=room(S?S.type:pick,lv,false,'샘플 Lv.'+lv+' (기록은 그대로예요)');
+};
+</script>
+</body>
+</html>
